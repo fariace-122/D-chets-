@@ -1,0 +1,877 @@
+================================================================================
+CODE SOURCE COMPLET - APPLICATION DE GESTION DE COLLECTE DES DÉCHETS
+================================================================================
+
+Nom du fichier: gestion-dechets.html
+Type: Application Web HTML/CSS/JavaScript
+Description: Système complet de gestion de collecte des déchets avec tri sélectif,
+             pesée, suivi des résidents et calcul automatique des paiements
+
+================================================================================
+INSTRUCTIONS D'UTILISATION:
+================================================================================
+
+1. Copiez tout le code ci-dessous
+2. Créez un nouveau fichier nommé "gestion-dechets.html"
+3. Collez le code dans ce fichier
+4. Ouvrez le fichier dans votre navigateur web (Chrome, Firefox, Safari, Edge)
+5. L'application est prête à l'emploi !
+
+Les données sont sauvegardées automatiquement dans le navigateur (localStorage).
+
+================================================================================
+CODE SOURCE
+================================================================================
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Collecte des Déchets</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: transform 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .resident-card {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .resident-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .resident-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .resident-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item strong {
+            color: #555;
+        }
+
+        .waste-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .waste-input {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .waste-input label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .waste-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .tri-status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .tri-correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .tri-incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .collection-history {
+            margin-top: 20px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .history-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .payment-info {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .payment-info h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌱 Gestion Collecte des Déchets</h1>
+            <p>Système de tri sélectif et suivi des collectes</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('inscription')">📝 Inscription</button>
+            <button class="tab-button" onclick="switchTab('collecte')">🚛 Collecte</button>
+            <button class="tab-button" onclick="switchTab('residents')">👥 Résidents</button>
+            <button class="tab-button" onclick="switchTab('stats')">📊 Statistiques</button>
+        </div>
+
+        <!-- Onglet Inscription -->
+        <div id="inscription" class="tab-content active">
+            <h2>📝 Inscription d'un Résident</h2>
+            <form id="inscriptionForm">
+                <div class="form-group">
+                    <label>Nom complet *</label>
+                    <input type="text" id="nom" required placeholder="Ex: Jean Dupont">
+                </div>
+
+                <div class="form-group">
+                    <label>Adresse *</label>
+                    <input type="text" id="adresse" required placeholder="Ex: 123 Rue de la Paix">
+                </div>
+
+                <div class="form-group">
+                    <label>Téléphone *</label>
+                    <input type="tel" id="telephone" required placeholder="Ex: +243 123 456 789">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="Ex: jean.dupont@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Jour de collecte *</label>
+                    <select id="jourCollecte" required>
+                        <option value="">-- Choisir un jour --</option>
+                        <option value="Lundi">Lundi</option>
+                        <option value="Mardi">Mardi</option>
+                        <option value="Mercredi">Mercredi</option>
+                        <option value="Jeudi">Jeudi</option>
+                        <option value="Vendredi">Vendredi</option>
+                        <option value="Samedi">Samedi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tarif mensuel (en Francs) *</label>
+                    <input type="number" id="tarifMensuel" required placeholder="Ex: 5000" value="5000">
+                </div>
+
+                <button type="submit" class="btn">✅ Inscrire le Résident</button>
+            </form>
+        </div>
+
+        <!-- Onglet Collecte -->
+        <div id="collecte" class="tab-content">
+            <h2>🚛 Enregistrement de Collecte</h2>
+            
+            <div class="search-box">
+                <input type="text" id="searchResident" placeholder="🔍 Rechercher un résident par nom ou adresse..." oninput="filterResidents()">
+            </div>
+
+            <div id="residentsList"></div>
+        </div>
+
+        <!-- Onglet Résidents -->
+        <div id="residents" class="tab-content">
+            <h2>👥 Liste des Résidents</h2>
+            
+            <div class="search-box">
+                <input type="text" id="searchResidentList" placeholder="🔍 Rechercher un résident..." oninput="displayResidents()">
+            </div>
+
+            <div id="residentsDisplay"></div>
+        </div>
+
+        <!-- Onglet Statistiques -->
+        <div id="stats" class="tab-content">
+            <h2>📊 Statistiques Globales</h2>
+            <div class="stats-grid" id="statsDisplay"></div>
+        </div>
+
+        <!-- Modal de Collecte -->
+        <div id="collecteModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">×</span>
+                <h2>🚛 Enregistrer la Collecte</h2>
+                <div id="modalResidentInfo"></div>
+
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Poids des déchets collectés (en kg)</h3>
+                
+                <div class="waste-types">
+                    <div class="waste-input">
+                        <label>♻️ Biodégradable</label>
+                        <input type="number" id="poidsBiodegradable" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+
+                    <div class="waste-input">
+                        <label>🥤 Plastique</label>
+                        <input type="number" id="poidsPlastique" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+
+                    <div class="waste-input">
+                        <label>🍾 Verre</label>
+                        <input type="number" id="poidsVerre" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+
+                    <div class="waste-input">
+                        <label>📰 Papier/Carton</label>
+                        <input type="number" id="poidsPapier" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+
+                    <div class="waste-input">
+                        <label>🔩 Métal</label>
+                        <input type="number" id="poidsMetal" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+
+                    <div class="waste-input">
+                        <label>🗑️ Autres</label>
+                        <input type="number" id="poidsAutres" step="0.1" min="0" value="0" placeholder="0.0">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Qualité du tri</h3>
+                <div class="form-group">
+                    <label>Le tri est-il correct ? *</label>
+                    <select id="triCorrect">
+                        <option value="oui">✅ Oui - Tri bien effectué</option>
+                        <option value="non">❌ Non - Tri incorrect</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Observations</label>
+                    <input type="text" id="observations" placeholder="Ex: Plastique mélangé avec verre">
+                </div>
+
+                <button class="btn btn-success" onclick="enregistrerCollecte()">✅ Confirmer la Collecte</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données en mémoire
+        let residents = JSON.parse(localStorage.getItem('residents')) || [];
+        let collectes = JSON.parse(localStorage.getItem('collectes')) || [];
+        let currentResidentId = null;
+
+        // Initialisation
+        document.getElementById('inscriptionForm').addEventListener('submit', inscrireResident);
+        displayResidents();
+        updateCollecteList();
+        updateStats();
+
+        function inscrireResident(e) {
+            e.preventDefault();
+
+            const resident = {
+                id: Date.now(),
+                nom: document.getElementById('nom').value,
+                adresse: document.getElementById('adresse').value,
+                telephone: document.getElementById('telephone').value,
+                email: document.getElementById('email').value,
+                jourCollecte: document.getElementById('jourCollecte').value,
+                tarifMensuel: parseFloat(document.getElementById('tarifMensuel').value),
+                dateInscription: new Date().toISOString(),
+                actif: true
+            };
+
+            residents.push(resident);
+            localStorage.setItem('residents', JSON.stringify(residents));
+
+            alert(`✅ Résident inscrit avec succès!\n\nNom: ${resident.nom}\nJour de collecte: ${resident.jourCollecte}\nTarif: ${resident.tarifMensuel} Francs/mois`);
+            
+            document.getElementById('inscriptionForm').reset();
+            displayResidents();
+            updateCollecteList();
+            updateStats();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'collecte') {
+                updateCollecteList();
+            } else if (tabName === 'residents') {
+                displayResidents();
+            } else if (tabName === 'stats') {
+                updateStats();
+            }
+        }
+
+        function updateCollecteList() {
+            const searchTerm = document.getElementById('searchResident')?.value.toLowerCase() || '';
+            const filteredResidents = residents.filter(r => 
+                r.actif && (
+                    r.nom.toLowerCase().includes(searchTerm) ||
+                    r.adresse.toLowerCase().includes(searchTerm)
+                )
+            );
+
+            const html = filteredResidents.map(resident => {
+                const derniereCollecte = collectes
+                    .filter(c => c.residentId === resident.id)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+
+                return `
+                    <div class="resident-card" onclick="openCollecteModal(${resident.id})">
+                        <h3>👤 ${resident.nom}</h3>
+                        <div class="resident-info">
+                            <div class="info-item">📍 <strong>Adresse:</strong> ${resident.adresse}</div>
+                            <div class="info-item">📅 <strong>Jour:</strong> ${resident.jourCollecte}</div>
+                            <div class="info-item">📞 <strong>Tél:</strong> ${resident.telephone}</div>
+                            ${derniereCollecte ? `
+                                <div class="info-item">🗓️ <strong>Dernière collecte:</strong> ${new Date(derniereCollecte.date).toLocaleDateString('fr-FR')}</div>
+                            ` : '<div class="info-item">⚠️ Aucune collecte enregistrée</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('residentsList').innerHTML = html || '<p style="text-align:center; color:#999; padding:40px;">Aucun résident trouvé</p>';
+        }
+
+        function filterResidents() {
+            updateCollecteList();
+        }
+
+        function openCollecteModal(residentId) {
+            currentResidentId = residentId;
+            const resident = residents.find(r => r.id === residentId);
+
+            document.getElementById('modalResidentInfo').innerHTML = `
+                <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #0066cc;">👤 ${resident.nom}</h3>
+                    <p><strong>Adresse:</strong> ${resident.adresse}</p>
+                    <p><strong>Jour de collecte:</strong> ${resident.jourCollecte}</p>
+                </div>
+            `;
+
+            // Réinitialiser les champs
+            document.getElementById('poidsBiodegradable').value = 0;
+            document.getElementById('poidsPlastique').value = 0;
+            document.getElementById('poidsVerre').value = 0;
+            document.getElementById('poidsPapier').value = 0;
+            document.getElementById('poidsMetal').value = 0;
+            document.getElementById('poidsAutres').value = 0;
+            document.getElementById('triCorrect').value = 'oui';
+            document.getElementById('observations').value = '';
+
+            document.getElementById('collecteModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('collecteModal').classList.remove('active');
+            currentResidentId = null;
+        }
+
+        function enregistrerCollecte() {
+            if (!currentResidentId) return;
+
+            const collecte = {
+                id: Date.now(),
+                residentId: currentResidentId,
+                date: new Date().toISOString(),
+                poids: {
+                    biodegradable: parseFloat(document.getElementById('poidsBiodegradable').value) || 0,
+                    plastique: parseFloat(document.getElementById('poidsPlastique').value) || 0,
+                    verre: parseFloat(document.getElementById('poidsVerre').value) || 0,
+                    papier: parseFloat(document.getElementById('poidsPapier').value) || 0,
+                    metal: parseFloat(document.getElementById('poidsMetal').value) || 0,
+                    autres: parseFloat(document.getElementById('poidsAutres').value) || 0
+                },
+                triCorrect: document.getElementById('triCorrect').value === 'oui',
+                observations: document.getElementById('observations').value
+            };
+
+            collecte.poidsTotal = Object.values(collecte.poids).reduce((a, b) => a + b, 0);
+
+            collectes.push(collecte);
+            localStorage.setItem('collectes', JSON.stringify(collectes));
+
+            const resident = residents.find(r => r.id === currentResidentId);
+            alert(`✅ Collecte enregistrée!\n\nRésident: ${resident.nom}\nPoids total: ${collecte.poidsTotal.toFixed(2)} kg\nTri: ${collecte.triCorrect ? 'Correct ✅' : 'Incorrect ❌'}`);
+
+            closeModal();
+            updateCollecteList();
+            updateStats();
+        }
+
+        function displayResidents() {
+            const searchTerm = document.getElementById('searchResidentList')?.value.toLowerCase() || '';
+            const filteredResidents = residents.filter(r =>
+                r.nom.toLowerCase().includes(searchTerm) ||
+                r.adresse.toLowerCase().includes(searchTerm) ||
+                r.telephone.includes(searchTerm)
+            );
+
+            const html = filteredResidents.map(resident => {
+                const residentCollectes = collectes.filter(c => c.residentId === resident.id);
+                const dateInscription = new Date(resident.dateInscription);
+                const aujourdhui = new Date();
+                const moisEcoules = Math.floor((aujourdhui - dateInscription) / (1000 * 60 * 60 * 24 * 30));
+                const montantDu = moisEcoules * resident.tarifMensuel;
+
+                const poidsTotal = residentCollectes.reduce((sum, c) => sum + c.poidsTotal, 0);
+                const triCorrectCount = residentCollectes.filter(c => c.triCorrect).length;
+                const triIncorrectCount = residentCollectes.filter(c => !c.triCorrect).length;
+
+                return `
+                    <div class="resident-card">
+                        <h3>👤 ${resident.nom}</h3>
+                        <div class="resident-info">
+                            <div class="info-item">📍 ${resident.adresse}</div>
+                            <div class="info-item">📞 ${resident.telephone}</div>
+                            <div class="info-item">📅 ${resident.jourCollecte}</div>
+                            <div class="info-item">📆 Inscrit le: ${dateInscription.toLocaleDateString('fr-FR')}</div>
+                        </div>
+
+                        <div class="payment-info">
+                            <h4>💰 Informations de Paiement</h4>
+                            <p><strong>Tarif mensuel:</strong> ${resident.tarifMensuel.toLocaleString()} Francs</p>
+                            <p><strong>Mois écoulés:</strong> ${moisEcoules} mois</p>
+                            <p style="font-size: 1.2em; color: #d9534f;"><strong>Montant dû:</strong> ${montantDu.toLocaleString()} Francs</p>
+                        </div>
+
+                        <div class="collection-history">
+                            <h4>📋 Historique des Collectes (${residentCollectes.length})</h4>
+                            <p><strong>Poids total collecté:</strong> ${poidsTotal.toFixed(2)} kg</p>
+                            <p>
+                                <span class="badge badge-success">✅ Tri correct: ${triCorrectCount}</span>
+                                <span class="badge badge-danger">❌ Tri incorrect: ${triIncorrectCount}</span>
+                            </p>
+                            
+                            ${residentCollectes.slice(-5).reverse().map(c => `
+                                <div class="history-item ${c.triCorrect ? '' : 'failed'}">
+                                    <strong>${new Date(c.date).toLocaleDateString('fr-FR')}</strong> - 
+                                    ${c.poidsTotal.toFixed(2)} kg
+                                    ${c.triCorrect ? '<span class="badge badge-success">✅</span>' : '<span class="badge badge-danger">❌</span>'}
+                                    ${c.observations ? `<br><small>📝 ${c.observations}</small>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('residentsDisplay').innerHTML = html || '<p style="text-align:center; color:#999; padding:40px;">Aucun résident inscrit</p>';
+        }
+
+        function updateStats() {
+            const totalResidents = residents.length;
+            const totalCollectes = collectes.length;
+            
+            const poidsTotal = collectes.reduce((sum, c) => sum + c.poidsTotal, 0);
+            const poidsBiodegradable = collectes.reduce((sum, c) => sum + c.poids.biodegradable, 0);
+            const poidsPlastique = collectes.reduce((sum, c) => sum + c.poids.plastique, 0);
+            const poidsVerre = collectes.reduce((sum, c) => sum + c.poids.verre, 0);
+            const poidsPapier = collectes.reduce((sum, c) => sum + c.poids.papier, 0);
+            const poidsMetal = collectes.reduce((sum, c) => sum + c.poids.metal, 0);
+            
+            const triCorrect = collectes.filter(c => c.triCorrect).length;
+            const triIncorrect = collectes.filter(c => !c.triCorrect).length;
+            const tauxTriCorrect = totalCollectes > 0 ? ((triCorrect / totalCollectes) * 100).toFixed(1) : 0;
+
+            const revenus = residents.reduce((sum, r) => {
+                const dateInscription = new Date(r.dateInscription);
+                const moisEcoules = Math.floor((new Date() - dateInscription) / (1000 * 60 * 60 * 24 * 30));
+                return sum + (moisEcoules * r.tarifMensuel);
+            }, 0);
+
+            const html = `
+                <div class="stat-card">
+                    <h3>👥 ${totalResidents}</h3>
+                    <p>Résidents Inscrits</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                    <h3>🚛 ${totalCollectes}</h3>
+                    <p>Collectes Effectuées</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+                    <h3>${poidsTotal.toFixed(1)} kg</h3>
+                    <p>Poids Total Collecté</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h3>${tauxTriCorrect}%</h3>
+                    <p>Taux de Tri Correct</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h3>${revenus.toLocaleString()}</h3>
+                    <p>Revenus Dus (Francs)</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <h3>${poidsBiodegradable.toFixed(1)} kg</h3>
+                    <p>♻️ Biodégradable</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                    <h3>${poidsPlastique.toFixed(1)} kg</h3>
+                    <p>🥤 Plastique</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                    <h3>${poidsVerre.toFixed(1)} kg</h3>
+                    <p>🍾 Verre</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                    <h3>${poidsPapier.toFixed(1)} kg</h3>
+                    <p>📰 Papier</p>
+                </div>
+                
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                    <h3>${poidsMetal.toFixed(1)} kg</h3>
+                    <p>🔩 Métal</p>
+                </div>
+            `;
+
+            document.getElementById('statsDisplay').innerHTML = html;
+        }
+
+        // Fermer le modal en cliquant en dehors
+        document.getElementById('collecteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
+================================================================================
+FIN DU CODE SOURCE
+================================================================================
+
+FONCTIONNALITÉS PRINCIPALES:
+✅ Inscription des résidents avec choix du jour de collecte
+✅ Enregistrement des collectes avec pesée par type de déchet
+✅ Vérification de la qualité du tri (correct/incorrect)
+✅ Calcul automatique des paiements mensuels
+✅ Historique complet des collectes par résident
+✅ Statistiques globales en temps réel
+✅ Recherche rapide des résidents
+✅ Interface responsive (mobile et desktop)
+✅ Sauvegarde automatique dans le navigateur
+
+TYPES DE DÉCHETS GÉRÉS:
+- ♻️ Biodégradable
+- 🥤 Plastique
+- 🍾 Verre
+- 📰 Papier/Carton
+- 🔩 Métal
+- 🗑️ Autres
+
+SUPPORT TECHNIQUE:
+Les données sont stockées localement dans le navigateur (localStorage).
+Pour réinitialiser l'application, ouvrez la console du navigateur (F12) et tapez:
+localStorage.clear()
+
+VERSION: 1.0
+DATE: Janvier 2026
+AUTEUR: Créé par Claude AI pour la gestion de collecte des déchets
